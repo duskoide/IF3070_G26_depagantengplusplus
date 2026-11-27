@@ -1,0 +1,8 @@
+.direnv/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+data/
+kaggle.json
+*.md
