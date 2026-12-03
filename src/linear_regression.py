@@ -15,9 +15,14 @@ class LinearRegression:
         l2: float = 0.0,
         tol: float = 1e-9,
         random_state: int | None = 42,
+        optimizer: str = "gd",
+        beta1: float = 0.9,
+        beta2: float = 0.999,
     ):
         if l1 < 0 or l2 < 0:
             raise ValueError("l1 and l2 must be >= 0")
+        if optimizer not in ("gd", "adam"):
+            raise ValueError("optimizer must be 'gd' or 'adam'")
         self.learning_rate = learning_rate
         self.n_epochs = n_epochs
         self.batch_size = batch_size
@@ -25,6 +30,9 @@ class LinearRegression:
         self.l2 = l2
         self.tol = tol
         self.random_state = random_state
+        self.optimizer = optimizer
+        self.beta1 = beta1
+        self.beta2 = beta2
 
         self.weights: np.ndarray | None = None
         self.bias: float = 0.0
@@ -67,6 +75,8 @@ class LinearRegression:
     def _resolve_learning_rate(self, X) -> float:
         if self.learning_rate != "auto":
             return float(self.learning_rate)
+        if self.optimizer == "adam":
+            return 0.01
         Xa = np.hstack([X, np.ones((len(X), 1))])
         lipschitz = np.linalg.eigvalsh(Xa.T @ Xa / len(X)).max() + self.l2
         return float(1.0 / lipschitz)
@@ -83,6 +93,8 @@ class LinearRegression:
 
         batch = n if not self.batch_size else min(self.batch_size, n)
         lr = self.learning_rate_ = self._resolve_learning_rate(X)
+        # Adam state: running mean and variance of the gradient, per weight and for the bias.
+        m_w, v_w, m_b, v_b, step = np.zeros(d), np.zeros(d), 0.0, 0.0, 0
 
         for epoch in range(1, self.n_epochs + 1):
             if batch < n:
@@ -94,8 +106,20 @@ class LinearRegression:
             for Xb, yb in batches:
                 grad_w, grad_b = self.compute_gradients(Xb, yb)
                 grad_w = grad_w + self.l1 * np.sign(self.weights)  # L1 subgradient
-                self.weights = self.weights - lr * grad_w
-                self.bias -= lr * grad_b
+                if self.optimizer == "adam":
+                    # Adam (Kingma & Ba, 2015, Algorithm 1): https://arxiv.org/abs/1412.6980
+                    step += 1
+                    m_w = self.beta1 * m_w + (1 - self.beta1) * grad_w
+                    v_w = self.beta2 * v_w + (1 - self.beta2) * grad_w ** 2
+                    m_b = self.beta1 * m_b + (1 - self.beta1) * grad_b
+                    v_b = self.beta2 * v_b + (1 - self.beta2) * grad_b ** 2
+                    m_w_hat, v_w_hat = m_w / (1 - self.beta1 ** step), v_w / (1 - self.beta2 ** step)
+                    m_b_hat, v_b_hat = m_b / (1 - self.beta1 ** step), v_b / (1 - self.beta2 ** step)
+                    self.weights = self.weights - lr * m_w_hat / (np.sqrt(v_w_hat) + 1e-8)
+                    self.bias -= lr * m_b_hat / (np.sqrt(v_b_hat) + 1e-8)
+                else:
+                    self.weights = self.weights - lr * grad_w
+                    self.bias -= lr * grad_b
 
             current = self.compute_cost(X, y)
             if not np.isfinite(current):
@@ -143,6 +167,9 @@ class LinearRegression:
             "l2": self.l2,
             "tol": self.tol,
             "random_state": self.random_state,
+            "optimizer": self.optimizer,
+            "beta1": self.beta1,
+            "beta2": self.beta2,
         }
 
     def save(self, path) -> Path:
