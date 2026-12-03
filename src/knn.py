@@ -49,7 +49,7 @@ class KNNScratch:
         nearest_indices = np.argsort(distances, kind="stable")[:self.k]
         nearest_labels = self.y_train[nearest_indices]
 
-        # Bobot 1/jarak membuat tetangga yang lebih dekat berpengaruh lebih besar.
+        # Bobot 1/jarak membuat tetangga yang lebih dekat bersuara lebih besar.
         if self.weights == "distance":
             vote_weights = 1.0 / np.maximum(distances[nearest_indices], 1e-12)
         else:
