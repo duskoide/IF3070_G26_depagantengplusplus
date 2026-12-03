@@ -1,4 +1,6 @@
 
+import pickle
+
 import numpy as np
 
 
@@ -100,3 +102,14 @@ class NaiveBayes:
                 scores.append(score)
             predictions.append(self.classes[np.argmax(scores)])
         return np.array(predictions)
+
+    def save(self, path):
+        with open(path, "wb") as file:
+            pickle.dump(self.__dict__, file)
+
+    @classmethod
+    def load(cls, path):
+        model = cls()
+        with open(path, "rb") as file:
+            model.__dict__.update(pickle.load(file))
+        return model
