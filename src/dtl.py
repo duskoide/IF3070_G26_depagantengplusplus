@@ -1,4 +1,5 @@
 import numpy as np
+import json 
 
 # def entropy(counts):
 #     total = counts.sum()
@@ -95,6 +96,25 @@ class Node:
     def is_leaf(self):
         return self.left is None
 
+def node_to_dict(node):
+    data = {"counts": [int(c) for c in node.counts]}
+    if node.is_leaf():
+        return data
+    data["feature"] = int(node.feature)
+    data["threshold"] = float(node.threshold)
+    data["null_left"] = bool(node.null_left)
+    data["left"] = node_to_dict(node.left)
+    data["right"] = node_to_dict(node.right)
+    return data
+
+def dict_to_node(data):
+    counts = np.array(data["counts"], dtype=int)
+    if "left" not in data:
+        return Node(counts)
+    left = dict_to_node(data["left"])
+    right = dict_to_node(data["right"])
+    return Node(counts, data["feature"], data["threshold"], left, right, data["null_left"])
+
 class DecisionTree:
     def __init__(self, max_depth=5, min_samples_split=2, min_gain=0.0):
         self.max_depth = max_depth
@@ -154,3 +174,21 @@ class DecisionTree:
             counts = self.descend(x).counts
             probabilities.append(counts / counts.sum())
         return np.array(probabilities)
+
+    def save(self, path):
+        data = {
+            "max_depth": self.max_depth,
+            "min_samples_split": self.min_samples_split,
+            "min_gain": self.min_gain,
+            "root": node_to_dict(self.root),
+        }
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(data, file)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, encoding="utf-8") as file:
+            data = json.load(file)
+        model = cls(data["max_depth"], data["min_samples_split"], data["min_gain"])
+        model.root = dict_to_node(data["root"])
+        return model
