@@ -2,8 +2,12 @@
 
 Tugas Besar 2 IF3070 Dasar Inteligensi Artifisial 2026/2027, Kelompok 26.
 
-- `src/notebook.ipynb`: klasifikasi (deteksi phishing)
-- `src/regression.ipynb`: regresi (rating pemain sepak bola)
+| Notebook | Tugas | Hasil | Metrik Kaggle |
+|---|---|---|---|
+| `src/notebook.ipynb` | Klasifikasi (deteksi phishing) | `output/submission_classification.csv` | AUC |
+| `src/regression.ipynb` | Regresi (rating pemain sepak bola) | `output/submission_regression.csv` | RMSE |
+
+Model from scratch ada di `src/`: `knn.py`, `dtl.py`, `naive_bayes.py` dan `linear_regression.py`.
 
 ## Hasil Submission
 
@@ -25,12 +29,30 @@ python -m zipfile -e data/t2-if3070-r-2026-2027.zip data/regression
 
 ## Menjalankan
 
+Dengan pip (Python 3.14):
+
 ```bash
 pip install -r requirements.txt
 jupyter lab
 ```
 
-Buka notebook, lalu jalankan **Restart Kernel and Run All Cells**. Hasil submission tersimpan di `output/`.
+Atau dengan Nix, versi paket sama dengan `requirements.txt`:
+
+```bash
+nix develop -c jupyter lab
+```
+
+Buka notebook, lalu jalankan **Restart Kernel and Run All Cells**. Hasil submission tersimpan di `output/` dan identik dengan file yang dikirim ke Kaggle. Seed sudah diatur di awal notebook.
+
+Tanpa Jupyter Lab, notebook juga bisa dijalankan dari terminal:
+
+```bash
+cd src
+jupyter nbconvert --to notebook --execute notebook.ipynb --inplace
+jupyter nbconvert --to notebook --execute regression.ipynb --inplace
+```
+
+Perkiraan waktu: klasifikasi sekitar 20 menit dan regresi sekitar 15 menit.
 
 ## Pembagian Tugas
 
