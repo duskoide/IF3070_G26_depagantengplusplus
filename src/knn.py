@@ -38,8 +38,6 @@ class KNNScratch:
         return np.argmax(votes)
 
     def predict(self, X):
-        # if not hasattr(self, "X_train"):
-        #     raise ValueError("Panggil fit sebelum predict.")
 
         X = np.asarray(X, dtype=float)
         if X.ndim != 2 or X.shape[1] != self.X_train.shape[1]:
