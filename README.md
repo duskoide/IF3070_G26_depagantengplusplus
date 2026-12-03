@@ -5,6 +5,15 @@ Tugas Besar 2 IF3070 Dasar Inteligensi Artifisial 2026/2027, Kelompok 26.
 - `src/notebook.ipynb`: klasifikasi (deteksi phishing)
 - `src/regression.ipynb`: regresi (rating pemain sepak bola)
 
+## Hasil Submission
+
+| Notebook | Tugas | Model final | Metrik | Skor Kaggle |
+|---|---|---|---|---|
+| `src/notebook.ipynb` | Klasifikasi (deteksi phishing) | KNN from scratch, fitur dibobot akar kuadrat mutual information, jarak Manhattan, k=25, vote berbobot jarak | AUC | 0.988 |
+| `src/regression.ipynb` | Regresi (rating pemain sepak bola) | Linear Regression from scratch dengan gradient descent, interaksi posisi, dan whitening PCA | RMSE | 0.418 |
+
+File yang dikirim ke Kaggle ada di `output/submission_classification.csv` dan `output/submission_regression.csv`.
+
 ## Setup
 
 Unduh data dari halaman kompetisi [klasifikasi](https://www.kaggle.com/competitions/t2-if3070-c-2026-2027/data) dan [regresi](https://www.kaggle.com/competitions/t2-if3070-r-2026-2027/data), simpan kedua zip di `data/`, lalu ekstrak:
