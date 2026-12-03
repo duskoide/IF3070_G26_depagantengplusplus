@@ -1,14 +1,6 @@
 import numpy as np
 import json 
 
-# def entropy(counts):
-#     total = counts.sum()
-#     if total == 0:
-#         return 0.0
-#     p = counts / total
-#     p = p[p > 0]
-#     return -np.sum(p * np.log2(p))  
-
 def gini(counts):
     total = counts.sum()
     if total == 0:
@@ -114,6 +106,61 @@ def dict_to_node(data):
     left = dict_to_node(data["left"])
     right = dict_to_node(data["right"])
     return Node(counts, data["feature"], data["threshold"], left, right, data["null_left"])
+
+
+def node_error(node, total):
+    return node.counts.sum() / total * gini(node.counts)
+
+
+def leaf_stats(node, total):
+    if node.is_leaf():
+        return node_error(node, total), 1
+    left_error, left_leaves = leaf_stats(node.left, total)
+    right_error, right_leaves = leaf_stats(node.right, total)
+    return left_error + right_error, left_leaves + right_leaves
+
+
+def weakest_link(node, total):
+    if node.is_leaf():
+        return None, np.inf
+    error, leaves = leaf_stats(node, total)
+    best_node = node
+    best_alpha = (node_error(node, total) - error) / (leaves - 1)
+    for child in (node.left, node.right):
+        child_node, child_alpha = weakest_link(child, total)
+        if child_alpha < best_alpha:
+            best_node, best_alpha = child_node, child_alpha
+    return best_node, best_alpha
+
+
+def cut(node):
+    node.left = None
+    node.right = None
+    node.feature = None
+    node.threshold = None
+
+
+def pruning_path(root):
+    tree = dict_to_node(node_to_dict(root))
+    total = tree.counts.sum()
+    alphas = [0.0]
+    while not tree.is_leaf():
+        node, alpha = weakest_link(tree, total)
+        alphas.append(max(alpha, alphas[-1]))
+        cut(node)
+    return alphas
+
+
+def prune(root, alpha):
+    tree = dict_to_node(node_to_dict(root))
+    total = tree.counts.sum()
+    while not tree.is_leaf():
+        node, weakest = weakest_link(tree, total)
+        if weakest > alpha:
+            break
+        cut(node)
+    return tree
+
 
 class DecisionTree:
     def __init__(self, max_depth=5, min_samples_split=2, min_gain=0.0):
