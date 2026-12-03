@@ -58,8 +58,8 @@ Perkiraan waktu: klasifikasi sekitar 20 menit dan regresi sekitar 15 menit.
 
 | Nama | NIM | Tugas |
 |---|---|---|
-| Naufalziyadh Alif Bintang S | 18224077 | |
-| Rafi Putra Nugraha | 18224079 | |
-| Ahmad Rizal Fahmi | 18224085 | |
-| Muhammad Afif Habiburrahman | 18224099 | |
-| Radhitya Nanda Dhevara | 18224111 | |
+| Naufalziyadh Alif Bintang S | 18224077 | DTL (CART) |
+| Rafi Putra Nugraha | 18224079 | Data Cleaning, Tuning KNN dan Linear Regression |
+| Ahmad Rizal Fahmi | 18224085 | Linear Regression |
+| Muhammad Afif Habiburrahman | 18224099 | KNN |
+| Raditya Nanda Dhevara | 18224111 | Naive Bayes |
